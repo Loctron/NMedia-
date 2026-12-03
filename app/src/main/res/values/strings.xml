@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">HelloNmedia</string>
+    <string name="app_name">Nmedia</string>
+    <string name="NMedia">NMedia!</string>
 </resources>
