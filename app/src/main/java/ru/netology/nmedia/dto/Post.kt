@@ -5,8 +5,8 @@ data class Post(
     val author: String,
     val published: String,
     val content: String,
-    var likedByMe: Boolean,
-    var countLiked: Int,
-    var countViews: Int,
-    var countShared: Int
+    val likedByMe: Boolean,
+    val countLiked: Int,
+    val countViews: Int,
+    val countShared: Int
 )
