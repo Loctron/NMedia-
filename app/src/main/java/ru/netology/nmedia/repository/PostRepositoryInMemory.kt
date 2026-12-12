@@ -5,10 +5,10 @@ import androidx.lifecycle.MutableLiveData
 import ru.netology.nmedia.dto.Post
 
 class PostRepositoryInMemoryImpl : PostRepository {
-
+    private var nextId = 1L
     private var posts = listOf(
         Post(
-            id = 9,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Освоение новой профессии — это не только открывающиеся возможности и перспективы, " +
                     "но и настоящий вызов самому себе.\n\n" +
@@ -23,7 +23,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countViews = 3412
         ),
         Post(
-            id = 8,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Делиться впечатлениями о любимых фильмах легко.\n\n" +
                     "А что если рассказать так, чтобы все заскучали \uD83D\uDE34",
@@ -34,7 +34,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countShared = 46
         ),
         Post(
-            id = 7,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Таймбоксинг — отличный способ навести порядок в своём календаре " +
                     "и разобраться с делами, которые долго откладывали на потом.\n\n" +
@@ -48,7 +48,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countViews = 1234
         ),
         Post(
-            id = 6,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "\uD83D\uDE80 24 сентября стартует новый поток бесплатного курса " +
                     "«Диджитал-старт: первый шаг к востребованной профессии»\n\n" +
@@ -62,7 +62,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countShared = 54
         ),
         Post(
-            id = 5,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Диджитал давно стал частью нашей жизни.\n\n" +
                     "Мы общаемся в социальных сетях и мессенджерах, заказываем еду, такси " +
@@ -74,7 +74,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countViews = 567
         ),
         Post(
-            id = 4,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Большая афиша мероприятий осени \uD83D\uDE09\n\n" +
                     "Конференции, выставки и хакатоны для жителей Москвы, Ульяновска и Новосибирска.",
@@ -85,7 +85,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countShared = 20
         ),
         Post(
-            id = 3,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Языков программирования много, и выбрать какой-то один бывает нелегко.\n\n" +
                     "Собрали подборку статей, которая поможет вам начать, " +
@@ -97,7 +97,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countViews = 452
         ),
         Post(
-            id = 2,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Знаний хватит на всех \uD83D\uDC47\n\n" +
                     "На следующей неделе разбираемся с разработкой мобильных приложений, " +
@@ -109,7 +109,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             countShared = 22
         ),
         Post(
-            id = 1,
+            id = nextId++,
             author = "Нетология. Университет интернет-профессий будущего",
             content = "Привет, это новая Нетология!\n\n" +
                     "Когда-то Нетология начиналась с интенсивов по онлайн-маркетингу. " +
@@ -141,6 +141,23 @@ class PostRepositoryInMemoryImpl : PostRepository {
     override fun shareById(id: Long) {
         posts = posts.map {
             if (it.id != id) it else it.copy(countShared = it.countShared + 1)
+        }
+        data.value = posts
+    }
+
+    override fun removeById(id: Long) {
+        posts = posts.filter { it.id != id }
+        data.value = posts
+    }
+
+    override fun save(post: Post) {
+        if (post.id == 0L) {
+            posts = listOf(post.copy(id = nextId++, author = "Me", published = "Now")) + posts
+            data.value = posts
+        } else {
+            posts = posts.map {
+                if (it.id != post.id) it else it.copy(content = post.content)
+            }
         }
         data.value = posts
     }
